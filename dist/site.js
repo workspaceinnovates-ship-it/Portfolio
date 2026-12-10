@@ -196,18 +196,6 @@ tiltTargets.forEach(element => {
   element.addEventListener('blur', () => resetTilt(element), true);
 });
 
-const motionCharacter = document.querySelector('.motion-character');
-let characterTimer = 0;
-motionCharacter.addEventListener('click', () => {
-  if (reducedMotion.matches) return;
-  window.clearTimeout(characterTimer);
-  motionCharacter.classList.remove('dancing');
-  requestAnimationFrame(() => {
-    motionCharacter.classList.add('dancing');
-    characterTimer = window.setTimeout(() => motionCharacter.classList.remove('dancing'), 1200);
-  });
-});
-
 const timeline = document.getElementById('edit-timeline');
 const timelineToggle = document.getElementById('timeline-toggle');
 const timelineScrub = document.getElementById('timeline-scrub');
@@ -317,7 +305,6 @@ reducedMotion.addEventListener('change', event => {
     window.clearTimeout(glitchTimer);
     glitchTitle.classList.remove('glitching');
     tiltTargets.forEach(resetTilt);
-    motionCharacter.classList.remove('dancing');
     stopTimeline();
   } else scheduleGlitch();
 });
