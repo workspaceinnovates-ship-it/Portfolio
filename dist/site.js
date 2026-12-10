@@ -19,8 +19,7 @@ const edits = [
 document.getElementById('year').textContent = new Date().getFullYear();
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const popup = document.querySelector('.motion-popup');
-const popupClose = document.querySelector('.popup-close');
+
 
 // This fixed progress cue never takes up layout space.
 const scrollProgress = document.createElement('div');
@@ -40,38 +39,7 @@ window.addEventListener('scroll', () => {
 }, {passive:true});
 updateScrollProgress();
 
-function hidePopup() {
-  popup.classList.remove('show');
-  popup.setAttribute('aria-hidden', 'true');
-  popup.inert = true;
-  sessionStorage.setItem('satya-teja-popup-seen', 'true');
-}
 
-if (!sessionStorage.getItem('satya-teja-popup-seen')) {
-  window.setTimeout(() => {
-    popup.inert = false;
-    popup.classList.add('show');
-    popup.setAttribute('aria-hidden', 'false');
-  }, reducedMotion.matches ? 150 : 1800);
-}
-popupClose.addEventListener('click', hidePopup);
-popup.querySelector('a').addEventListener('click', hidePopup);
-
-const glitchTitle = document.querySelector('.glitch-title');
-let glitchTimer = 0;
-function scheduleGlitch() {
-  window.clearTimeout(glitchTimer);
-  if (reducedMotion.matches || document.hidden) return;
-  glitchTimer = window.setTimeout(() => {
-    glitchTitle.classList.add('glitching');
-    window.setTimeout(() => {
-      glitchTitle.classList.remove('glitching');
-      scheduleGlitch();
-    }, 520);
-  }, 4200 + Math.random() * 2200);
-}
-document.addEventListener('visibilitychange', scheduleGlitch);
-scheduleGlitch();
 
 const menuToggle = document.querySelector('.menu-toggle');
 const nav = document.getElementById('site-nav');
@@ -102,17 +70,28 @@ document.querySelectorAll('.video-shell').forEach(shell => {
 const grid = document.getElementById('archive-grid');
 edits.forEach((edit, index) => {
   const card = document.createElement('button');
-  card.type = 'button'; card.className = 'archive-card'; card.dataset.group = edit.group; card.dataset.index = String(index);
+  card.type = 'button'; card.className = 'archive-card'; card.dataset.group = edit.client; card.dataset.index = String(index);
   card.setAttribute('aria-label', `Play ${edit.client} ${edit.reel}`);
   card.innerHTML = `<img src="${edit.poster}" alt="" loading="lazy"><div><span>${String(index + 1).padStart(2,'0')} / ${edit.duration}</span><strong>${edit.client} · ${edit.reel}</strong></div>`;
   grid.append(card);
 });
 
+const bins = document.querySelector('.filters');
+const clients = [...new Set(edits.map(edit => edit.client))];
+bins.replaceChildren();
+['all', ...clients].forEach((client, index) => {
+  const button = document.createElement('button');
+  button.type = 'button'; button.className = 'filter' + (index === 0 ? ' active' : '');
+  button.dataset.filter = client; button.setAttribute('aria-pressed', String(index === 0));
+  const count = client === 'all' ? edits.length : edits.filter(edit => edit.client === client).length;
+  button.textContent = (client === 'all' ? 'All edits' : client) + ' / ' + String(count).padStart(2,'0');
+  bins.append(button);
+});
 document.querySelectorAll('.filter').forEach(button => {
   button.addEventListener('click', () => {
     const selected = button.dataset.filter;
     document.querySelectorAll('.filter').forEach(item => { const active = item === button; item.classList.toggle('active', active); item.setAttribute('aria-pressed', String(active)); });
-    document.querySelectorAll('.archive-card').forEach(card => { card.hidden = selected !== 'all' && card.dataset.group !== selected; });
+    document.querySelectorAll('.archive-card').forEach(card => { card.hidden = selected !== 'all' && card.dataset.group !== selected; if (!card.hidden) card.classList.add('visible'); });
   });
 });
 
@@ -302,11 +281,18 @@ if ('IntersectionObserver' in window) {
 
 reducedMotion.addEventListener('change', event => {
   if (event.matches) {
-    window.clearTimeout(glitchTimer);
-    glitchTitle.classList.remove('glitching');
     tiltTargets.forEach(resetTilt);
     stopTimeline();
-  } else scheduleGlitch();
+  } 
 });
 
 if (reducedMotion.matches) timelineToggle.textContent = 'NEXT BEAT';
+
+// Hunt 2.0: illustrative process stage selection and scroll progress.
+const steps = [...document.querySelectorAll('[data-cut-step]')];
+const display = document.querySelector('.cut-display');
+function setCut(step){if(!display)return; display.dataset.stage=step.dataset.cutStep; display.querySelector('strong').textContent=step.dataset.heading; display.querySelector('p').textContent=step.dataset.description; steps.forEach(s=>s.setAttribute('aria-pressed',String(s===step)));}
+steps.forEach(step=>step.addEventListener('click',()=>setCut(step)));
+if('IntersectionObserver' in window && !reducedMotion.matches){const cutObserver=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)setCut(e.target)}),{threshold:.8,rootMargin:'-25% 0px -25% 0px'});steps.forEach(s=>cutObserver.observe(s));}
+const brief=document.getElementById('hunt-brief');
+if(brief)brief.addEventListener('submit',event=>{event.preventDefault();const data=new FormData(brief);const body='Service: '+data.get('service')+'\nBudget: '+data.get('budget')+'\nProject: '+data.get('project');location.href='mailto:'+document.querySelector('.copy-email').dataset.email+'?subject='+encodeURIComponent('Hunt project inquiry')+'&body='+encodeURIComponent(body);});
