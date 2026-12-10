@@ -96,3 +96,21 @@
 .rhythm-label{color:#F5F0E8}
 .timeline-toolbar output,.timeline-toolbar>div:first-child b,.timeline-status strong{color:#FF986F}
 :focus-visible{outline:2px solid #B83D19;outline-offset:4px}
+
+/* Hunt animated opening screen */
+.page-curtain.hunt-loader{background:#E85D32;color:#F5F0E8;animation:hunt-exit .65s 2.35s cubic-bezier(.75,0,.22,1) both}
+.hunt-loader:before,.hunt-loader:after{display:none}
+.hunt-loader svg{display:block;width:min(76vw,480px);height:auto;overflow:visible}
+.hunt-loader .hunt-frame{fill:none;stroke:currentColor;stroke-width:7;stroke-dasharray:1;stroke-dashoffset:1;animation:hunt-draw 1.15s .12s ease-in-out forwards}
+.hunt-loader .hunt-front{animation-delay:.35s}
+.hunt-loader .hunt-text{fill:currentColor;font-family:Arial,sans-serif;font-weight:800;font-size:136px;letter-spacing:-5px;opacity:0;animation:hunt-reveal .85s .85s cubic-bezier(.16,1,.3,1) forwards}
+@keyframes hunt-draw{to{stroke-dashoffset:0}}
+@keyframes hunt-reveal{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+@keyframes hunt-exit{0%{transform:translateY(0);visibility:visible}100%{transform:translateY(-105%);visibility:hidden}}
+.hero-copy>.hero-kicker{animation-delay:2.4s}
+.hero-copy>h1{animation-delay:2.49s}
+.hero-copy>.hero-intro{animation-delay:2.62s}
+.hero-copy>.hero-actions{animation-delay:2.74s}
+.hero-portrait{animation-delay:2.53s}
+.hero-footer{animation-delay:2.83s}
+@media(prefers-reduced-motion:reduce){.page-curtain.hunt-loader{display:none;animation:none!important}.hero-copy>*,.hero-portrait,.hero-footer{opacity:1;transform:none}}
