@@ -114,3 +114,11 @@
 .hero-portrait{animation-delay:2.53s}
 .hero-footer{animation-delay:2.83s}
 @media(prefers-reduced-motion:reduce){.page-curtain.hunt-loader{display:none;animation:none!important}.hero-copy>*,.hero-portrait,.hero-footer{opacity:1;transform:none}}
+
+/* Hunt brand mark in navigation and footer */
+.logo.hunt-brand{flex-shrink:0;color:#B83D19;line-height:1;letter-spacing:normal}
+.hunt-brand svg{display:block;width:116px;height:58px;overflow:visible}
+.hunt-brand .brand-frame{fill:none;stroke:currentColor;stroke-width:9;stroke-linejoin:miter}
+.hunt-brand .brand-word{fill:currentColor;font:800 136px Arial,sans-serif;letter-spacing:-5px}
+footer .hunt-brand{color:#F5F0E8}
+@media(max-width:780px){.hunt-brand svg{width:100px;height:50px}}
