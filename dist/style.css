@@ -122,3 +122,14 @@
 .hunt-brand .brand-word{fill:currentColor;font:800 136px Arial,sans-serif;letter-spacing:-5px}
 footer .hunt-brand{color:#F5F0E8}
 @media(max-width:780px){.hunt-brand svg{width:100px;height:50px}}
+
+/* Repeating Hunt mark reveal; resting hold keeps the brand readable. */
+@media(prefers-reduced-motion:no-preference){
+.hunt-brand .brand-frame{stroke-dasharray:1;stroke-dashoffset:0;animation:hunt-brand-frame 4.8s ease-in-out infinite}
+.hunt-brand .brand-frame:nth-of-type(2){animation-delay:.16s}
+.hunt-brand .brand-word{animation:hunt-brand-word 4.8s cubic-bezier(.25,.7,.25,1) infinite}
+@keyframes hunt-brand-frame{0%{stroke-dashoffset:1;opacity:0}8%{opacity:1}29%,84%{stroke-dashoffset:0;opacity:1}99%,100%{stroke-dashoffset:-1;opacity:0}}
+@keyframes hunt-brand-word{0%,12%{opacity:0;transform:translateY(24px)}35%,84%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-12px)}}
+.hunt-brand:focus-visible .brand-frame,.hunt-brand:hover .brand-frame{animation:none;stroke-dashoffset:0;opacity:1}
+.hunt-brand:focus-visible .brand-word,.hunt-brand:hover .brand-word{animation:none;opacity:1;transform:none}
+}
