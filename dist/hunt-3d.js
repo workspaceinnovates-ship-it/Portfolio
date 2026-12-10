@@ -37,19 +37,21 @@ if(stage && !motion.matches && !saveData){
     const ring=new T.Mesh(new T.TorusGeometry(3.35,.025,8,96),orange);ring.rotation.set(.35,.4,0);rig.add(ring);
     const ring2=new T.Mesh(new T.TorusGeometry(3.75,.012,8,96),ivory);ring2.rotation.set(-.55,.3,0);rig.add(ring2);
     let px=0,py=0,scroll=0,visible=false,frame=0,disposed=false;
-    const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=w/h<1.1?15:11;camera.updateProjectionMatrix();};
+    stage.dataset.renderStatus='initializing';
+    const resize=()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.position.z=Math.max(11, 4.2/(Math.tan(T.MathUtils.degToRad(camera.fov/2))*Math.min(1,camera.aspect))+1.4);camera.updateProjectionMatrix();};
     const ro=new ResizeObserver(resize);ro.observe(stage);resize();
     stage.addEventListener('pointermove',e=>{const r=stage.getBoundingClientRect();px=(e.clientX-r.left)/r.width*2-1;py=(e.clientY-r.top)/r.height*2-1;},{passive:true});
     stage.addEventListener('pointerleave',()=>{px=py=0;});
     function tick(ms){frame=0;if(disposed||!visible||document.hidden||motion.matches)return;const t=ms*.001;const r=stage.getBoundingClientRect();scroll=Math.max(-1,Math.min(1,-r.top/Math.max(1,r.height)));
       rig.rotation.y+=(px*.22+scroll*.34-rig.rotation.y)*.045;rig.rotation.x+=(-py*.13-rig.rotation.x)*.045;
       frames.forEach((g,i)=>{const a=i-1;g.position.set(a*2.05,Math.sin(t*.75+i)*.16,-Math.abs(a)*.85+Math.sin(t*.55+i)*.12);g.rotation.y=-a*.35+Math.sin(t*.5+i)*.055;g.rotation.z=a*-.09;});
-      ring.rotation.z=t*.08;ring2.rotation.z=-t*.065;camera.position.y+=(scroll*.55-camera.position.y)*.045;camera.lookAt(0,0,0);renderer.render(scene,camera);stage.classList.add('webgl-ready');frame=requestAnimationFrame(tick);}
+      ring.rotation.z=t*.08;ring2.rotation.z=-t*.065;camera.position.y+=(scroll*.55-camera.position.y)*.045;camera.lookAt(0,0,0);renderer.render(scene,camera);stage.classList.add('webgl-ready');stage.dataset.renderStatus='rendered';frame=requestAnimationFrame(tick);}
     const start=()=>{if(!frame&&visible&&!document.hidden&&!motion.matches&&!disposed)frame=requestAnimationFrame(tick);};
     const stop=()=>{cancelAnimationFrame(frame);frame=0;};
     const observer=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)start();else stop();},{rootMargin:'100px'});observer.observe(stage);
     document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
     motion.addEventListener('change',()=>{if(motion.matches){stop();stage.classList.remove('webgl-ready');}else start();});
-    renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();disposed=true;stop();stage.classList.remove('webgl-ready');ro.disconnect();observer.disconnect();});
-  }).catch(()=>{stage.classList.remove('webgl-ready');});
+    renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();disposed=true;stop();stage.classList.remove('webgl-ready');stage.dataset.renderStatus='context-lost';});
+    renderer.domElement.addEventListener('webglcontextrestored',()=>{disposed=false;resize();start();});
+  }).catch(error=>{stage.classList.remove('webgl-ready');stage.dataset.renderStatus='fallback';console.warn('Hunt WebGL fallback:',error);});
 }
