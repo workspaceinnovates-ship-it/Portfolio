@@ -240,3 +240,14 @@ footer .hunt-brand{color:#F5F0E8}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.service-grid article:hover{transform:translateY(-7px) rotateX(4deg) rotateY(-3deg);box-shadow:8px 16px 24px #20202018}}
 @media(max-width:780px){.hunt-installation-body{grid-template-columns:1fr;gap:0}.hunt-installation h2{font-size:clamp(40px,10vw,70px)}#hunt-3d{height:clamp(260px,78vw,440px)}.hunt-installation-foot{font-size:9px}}
 @media(prefers-reduced-motion:reduce){#hunt-3d canvas{display:none}.hunt-3d-fallback{opacity:1!important}}
+
+/* Direct project inquiries — floating WhatsApp */
+.hunt-whatsapp-float{position:fixed;z-index:850;right:max(20px,env(safe-area-inset-right));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:60px;height:60px;display:grid;place-items:center;border:2px solid #fff;border-radius:50%;background:#128C4A;color:#fff;box-shadow:0 8px 28px #20202038;text-decoration:none;transition:background .2s,box-shadow .2s}
+.hunt-whatsapp-float svg{width:32px;height:32px;fill:currentColor}
+.hunt-whatsapp-float:hover,.hunt-whatsapp-float:focus-visible{background:#08783d;box-shadow:0 10px 32px #20202055;animation-play-state:paused}
+.hunt-whatsapp-label{position:absolute;right:70px;white-space:nowrap;background:#202020;color:#F5F0E8;font:600 12px/1.4 'DM Sans',Arial,sans-serif;padding:8px 12px;border-radius:5px;opacity:0;visibility:hidden;transition:opacity .2s}
+.hunt-whatsapp-float:hover .hunt-whatsapp-label,.hunt-whatsapp-float:focus-visible .hunt-whatsapp-label{opacity:1;visibility:visible}
+.hunt-whatsapp-contact{display:inline-flex;align-items:center;gap:9px;color:#08783d;font-weight:700;text-decoration:none;border-bottom:1px solid currentColor;padding:8px 0}
+.hunt-whatsapp-contact svg{width:23px;height:23px;fill:currentColor;flex-shrink:0}
+@media(prefers-reduced-motion:no-preference){.hunt-whatsapp-float{animation:hunt-whatsapp-bob 3.2s ease-in-out infinite}@keyframes hunt-whatsapp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
+@media(max-width:600px){.hunt-whatsapp-float{width:54px;height:54px;right:max(14px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px))}.hunt-whatsapp-float svg{width:29px;height:29px}.hunt-whatsapp-label{display:none}}
