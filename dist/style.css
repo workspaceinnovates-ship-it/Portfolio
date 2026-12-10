@@ -251,3 +251,7 @@ footer .hunt-brand{color:#F5F0E8}
 .hunt-whatsapp-contact svg{width:23px;height:23px;fill:currentColor;flex-shrink:0}
 @media(prefers-reduced-motion:no-preference){.hunt-whatsapp-float{animation:hunt-whatsapp-bob 3.2s ease-in-out infinite}@keyframes hunt-whatsapp-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}}
 @media(max-width:600px){.hunt-whatsapp-float{width:54px;height:54px;right:max(14px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px))}.hunt-whatsapp-float svg{width:29px;height:29px}.hunt-whatsapp-label{display:none}}
+
+/* Consistent Hunt wordmark: match the original title-case header logo. */
+.logo.hunt-brand,footer .logo.hunt-brand,.hunt-loader svg{font-family:Arial,sans-serif;text-transform:none!important;font-variant:normal;letter-spacing:normal}
+.hunt-brand .brand-word,.hunt-loader .hunt-text{font-family:Arial,sans-serif!important;font-size:136px;font-weight:800;font-style:normal;font-variant:normal;text-transform:none!important;letter-spacing:-5px}
