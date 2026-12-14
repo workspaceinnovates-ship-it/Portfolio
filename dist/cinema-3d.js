@@ -2,7 +2,10 @@
 const stage=document.querySelector('#hunt-3d');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const saveData=navigator.connection?.saveData;
-if(stage && !motion.matches && !saveData){
+const lowPower=matchMedia('(max-width: 600px)').matches;
+if(stage && !motion.matches && !saveData && !lowPower){
+  stage.dataset.renderStatus='initializing';
+  const boot=()=>{
   import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js').then(T=>{
     if(motion.matches)return;
     const renderer=new T.WebGLRenderer({alpha:true,antialias:true,powerPreference:'low-power'});
@@ -50,8 +53,10 @@ if(stage && !motion.matches && !saveData){
     const stop=()=>{cancelAnimationFrame(frame);frame=0;};
     const observer=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)start();else stop();},{rootMargin:'100px'});observer.observe(stage);
     document.addEventListener('visibilitychange',()=>document.hidden?stop():start());
-    motion.addEventListener('change',()=>{if(motion.matches){stop();stage.classList.remove('webgl-ready');}else start();});
+    motion.addEventListener('change',()=>{if(motion.matches){stop();stage.classList.remove('webgl-ready');stage.dataset.renderStatus='fallback';}else start();});
     renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();disposed=true;stop();stage.classList.remove('webgl-ready');stage.dataset.renderStatus='context-lost';});
     renderer.domElement.addEventListener('webglcontextrestored',()=>{disposed=false;resize();start();});
   }).catch(error=>{stage.classList.remove('webgl-ready');stage.dataset.renderStatus='fallback';console.warn('Hunt WebGL fallback:',error);});
-}
+  };
+  if('IntersectionObserver' in window){const lazy=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){lazy.disconnect();boot();}},{rootMargin:'160px'});lazy.observe(stage);}else boot();
+}else if(stage){stage.dataset.renderStatus='fallback';}

@@ -67,7 +67,7 @@ document.querySelectorAll('.video-shell').forEach(shell => {
   video.addEventListener('ended', () => { cover.hidden = false; });
 });
 
-const grid = document.getElementById('archive-grid');
+const grid = document.getElementById('archive-grid'); grid.replaceChildren();
 edits.forEach((edit, index) => {
   const card = document.createElement('button');
   card.type = 'button'; card.className = 'archive-card'; card.dataset.group = edit.client; card.dataset.index = String(index);
@@ -223,7 +223,7 @@ function stopTimeline() {
   cancelAnimationFrame(timelineFrame);
   timeline.classList.remove('playing');
   timelineToggle.setAttribute('aria-pressed', 'false');
-  timelineToggle.textContent = reducedMotion.matches ? 'NEXT BEAT' : '▶ PLAY';
+  timelineToggle.textContent = reducedMotion.matches ? 'Next beat' : '▶ Play';
 }
 
 function runTimeline(timestamp) {
@@ -245,7 +245,7 @@ function startTimeline() {
   timelineStartedAt = performance.now() - timelineValue * 1000;
   timeline.classList.add('playing');
   timelineToggle.setAttribute('aria-pressed', 'true');
-  timelineToggle.textContent = 'Ⅱ PAUSE';
+  timelineToggle.textContent = 'Ⅱ Pause';
   timelineFrame = requestAnimationFrame(runTimeline);
 }
 
@@ -286,7 +286,7 @@ reducedMotion.addEventListener('change', event => {
   } 
 });
 
-if (reducedMotion.matches) timelineToggle.textContent = 'NEXT BEAT';
+if (reducedMotion.matches) timelineToggle.textContent = 'Next beat';
 
 // Hunt 2.0: illustrative process stage selection and scroll progress.
 const steps = [...document.querySelectorAll('[data-cut-step]')];
@@ -302,5 +302,17 @@ if(wordBlock&&!reducedMotion.matches&&'IntersectionObserver' in window){for(cons
 const menu=document.querySelector('.menu-toggle');document.addEventListener('keydown',e=>{if(e.key==='Escape'){menu.setAttribute('aria-expanded','false');nav.classList.remove('open');}});
 document.querySelectorAll('video').forEach(v=>v.addEventListener('error',()=>{const shell=v.closest('.video-shell');if(shell){let msg=shell.querySelector('.video-error');if(!msg){msg=document.createElement('p');msg.className='video-error';msg.setAttribute('role','status');shell.append(msg);}msg.textContent='Video could not load. Try playing again.';}}));
 
+
 const backgroundReel=document.querySelector('.stage-reel video'),reelToggle=document.querySelector('.reel-toggle');
-if(backgroundReel&&reelToggle){let manuallyPaused=reducedMotion.matches||navigator.connection?.saveData;function syncReel(){reelToggle.textContent=backgroundReel.paused?'Play motion':'Pause motion';reelToggle.setAttribute('aria-label',reelToggle.textContent+' showreel')}if(manuallyPaused){backgroundReel.autoplay=false;backgroundReel.pause()}reelToggle.addEventListener('click',()=>{manuallyPaused=!backgroundReel.paused;if(manuallyPaused)backgroundReel.pause();else backgroundReel.play().catch(()=>{});syncReel()});backgroundReel.addEventListener('play',syncReel);backgroundReel.addEventListener('pause',syncReel);if('IntersectionObserver'in window)new IntersectionObserver(entries=>{if(!entries[0].isIntersecting)backgroundReel.pause();else if(!manuallyPaused)backgroundReel.play().catch(()=>{});syncReel()}).observe(backgroundReel);syncReel();}
+if(backgroundReel&&reelToggle){
+ let manuallyPaused=reducedMotion.matches||Boolean(navigator.connection?.saveData),inView=false;
+ function syncReel(){reelToggle.textContent=backgroundReel.paused?'Play motion':'Pause motion';reelToggle.setAttribute('aria-label',reelToggle.textContent+' showreel')}
+ function playReel(){if(!backgroundReel.getAttribute('src'))backgroundReel.src=backgroundReel.dataset.src; backgroundReel.play().catch(syncReel)}
+ reelToggle.addEventListener('click',()=>{manuallyPaused=!backgroundReel.paused;if(manuallyPaused)backgroundReel.pause();else playReel();syncReel()});
+ backgroundReel.addEventListener('play',syncReel);backgroundReel.addEventListener('pause',syncReel);
+ if('IntersectionObserver'in window)new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;if(!inView||document.hidden)backgroundReel.pause();else if(!manuallyPaused)playReel();syncReel()},{threshold:.2}).observe(backgroundReel);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)backgroundReel.pause();else if(inView&&!manuallyPaused)playReel()});
+ reducedMotion.addEventListener('change',e=>{if(e.matches){manuallyPaused=true;backgroundReel.pause()}});
+ syncReel();
+}
+if('IntersectionObserver'in window){const links=[...nav.querySelectorAll('a[href^="#"]')];const navObserver=new IntersectionObserver(entries=>{for(const entry of entries){if(!entry.isIntersecting)continue;links.forEach(a=>{if(a.hash==='#'+entry.target.id)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')})}},{rootMargin:'-15% 0px -55% 0px'});links.forEach(a=>{const section=document.querySelector(a.hash);if(section)navObserver.observe(section)});}
